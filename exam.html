@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>MCQ Exam</title>
+</head>
+<body>
+    <h2 id="userInfo"></h2>
+    <h3 id="timer">Time Remaining: 60:00</h3>
+    <hr>
+    
+    <div id="questionContainer">
+        </div>
+    <hr>
+    
+    <button id="previousBtn" onclick="prevQuestion()" disabled>Previous Question</button>
+    <button id="nextBtn" onclick="nextQuestion()">Next Question</button>
+    <button id="submitBtn" onclick="submitExam()" style="background-color: green; color: white;">Submit Exam</button>
+    <script>
+
+   // A. सवाल का डेटाबेस
+const questions = [
+    // --- 1. MS Excel (20 Questions) ---
+    { q: "MS Excel में, किसी सेल के कंटेंट को एडिट करने का शॉर्टकट क्या है?", options: ["F1", "F2", "F4", "F7"], answer: "F2" },
+    { q: "MS Excel में SUM() फ़ंक्शन का उपयोग क्या है?", options: ["औसत निकालना", "टेक्स्ट जोड़ना", "नंबर्स जोड़ना", "घटाना"], answer: "नंबर्स जोड़ना" },
+    { q: "MS Excel में 'What-If Analysis' के लिए किस टूल का उपयोग किया जाता है?", options: ["Pivot Table", "Goal Seek", "Conditional Formatting", "VLOOKUP"], answer: "Goal Seek" },
+    { q: "MS Excel में नया चार्ट बनाने के लिए किस शॉर्टकट कुंजी का उपयोग किया जाता है?", options: ["F7", "F11", "Ctrl+C", "Alt+F4"], answer: "F11" },
+    { q: "Excel में A1 और B1 सेल के योग का सही फ़ॉर्मूला क्या है?", options: ["=ADD(A1+B1)", "=SUM(A1:B1)", "=A1+B1", "SUM A1, B1"], answer: "=SUM(A1:B1)" },
+    { q: "MS Excel में 'फ़िल्टर' फीचर का क्या उपयोग है?", options: ["डेटा को प्रिंट करना", "डेटा को सॉर्ट करना", "विशिष्ट डेटा को दिखाना/छुपाना", "टेक्स्ट फॉर्मेट करना"], answer: "विशिष्ट डेटा को दिखाना/छुपाना" },
+    { q: "Excel में 'Row' और 'Column' के इंटरसेक्शन को क्या कहते हैं?", options: ["टेबल", "सेल (Cell)", "रेंज", "बॉक्स"], answer: "सेल (Cell)" },
+    { q: "सेल B5 से F10 तक की रेंज को कैसे दर्शाया जाता है?", options: ["B5-F10", "B5 to F10", "B5:F10", "B5, F10"], answer: "B5:F10" },
+    { q: "MS Excel में 'Protect Sheet' का उपयोग क्यों किया जाता है?", options: ["फ़ाइल को पासवर्ड देना", "फ़ॉर्मूला को छुपाना", "सेल में बदलाव को रोकना", "केवल प्रिंटिंग रोकना"], answer: "सेल में बदलाव को रोकना" },
+    { q: "MS Excel में 'VLOOKUP' फ़ंक्शन का क्या उपयोग है?", options: ["वर्टिकल डेटा खोजना", "क्षैतिज डेटा खोजना", "सेलों को जोड़ना", "डेटा को सॉर्ट करना"], answer: "वर्टिकल डेटा खोजना" },
+    { q: "एक Excel वर्कबुक किसका संग्रह (collection) होती है?", options: ["वर्कशीट (Worksheets) और चार्ट्स", "केवल फ़ॉर्मूला", "केवल टेम्प्लेट", "केवल Macros"], answer: "वर्कशीट (Worksheets) और चार्ट्स" },
+    { q: "Excel में 'Merge and Center' टूल कहाँ पाया जाता है?", options: ["Insert Tab", "Formulas Tab", "Home Tab", "Data Tab"], answer: "Home Tab" },
+    { q: "MS Excel में 'Conditional Formatting' का उद्देश्य क्या है?", options: ["डेटा को फ़िल्टर करना", "शर्तों के आधार पर सेल फॉर्मेट बदलना", "सेल को लॉक करना", "चार्ट बनाना"], answer: "शर्तों के आधार पर सेल फॉर्मेट बदलना" },
+    { q: "MS Excel में 'AVERAGE' फ़ंक्शन किस श्रेणी का है?", options: ["लॉजिकल", "टेक्स्ट", "फाइनेंशियल", "स्टैटिस्टिकल"], answer: "स्टैटिस्टिकल" },
+    { q: "यदि A1 में 100 है, तो '=A1*5%' का परिणाम क्या होगा?", options: ["105", "5", "50", "0.05"], answer: "5" },
+    { q: "MS Excel में अधिकतम ज़ूम प्रतिशत कितना है?", options: ["100%", "200%", "300%", "400%"], answer: "400%" },
+    { q: "Excel में सेल रेफरेंस 'A$1' क्या दर्शाता है?", options: ["एब्सोल्यूट रो (Absolute Row)", "एब्सोल्यूट कॉलम", "रिलेटिव रेफरेंस", "मिक्सड रेफरेंस"], answer: "मिक्सड रेफरेंस" },
+    { q: "Excel में टाइम दर्ज करने के लिए किस फ़ॉर्मेट का उपयोग किया जाता है?", options: ["01:00 PM", "1:00P", "1:00", "इनमें से कोई नहीं"], answer: "01:00 PM" },
+    { q: "कौन सा चार्ट डेटा पॉइंट्स को जोड़ने वाली रेखाओं के रूप में दिखाता है?", options: ["बार चार्ट", "पाई चार्ट", "लाइन चार्ट", "डोनट चार्ट"], answer: "लाइन चार्ट" },
+    { q: "MS Excel का डिफ़ॉल्ट फ़ाइल एक्सटेंशन क्या है?", options: [".doc", ".pptx", ".xlsx", ".xlsm"], answer: ".xlsx" },
+
+    // --- 2. MS Word (20 Questions) ---
+    { q: "MS Word में, नए डॉक्यूमेंट को खोलने का शॉर्टकट क्या है?", options: ["Ctrl + N", "Ctrl + O", "Ctrl + S", "Ctrl + P"], answer: "Ctrl + N" },
+    { q: "MS Word में 'Font Size' बढ़ाने का शॉर्टकट क्या है?", options: ["Ctrl + ]", "Ctrl + [", "Ctrl + D", "Ctrl + E"], answer: "Ctrl + ]" },
+    { q: "MS Word में 'Mail Merge' का उपयोग किसलिए किया जाता है?", options: ["ग्राफिक्स जोड़ने के लिए", "कई लोगों को एक ही पत्र भेजने के लिए", "स्पेलिंग चेक करने के लिए", "फ़ाइल को सेव करने के लिए"], answer: "कई लोगों को एक ही पत्र भेजने के लिए" },
+    { q: "MS Word में 'Redo' ऑपरेशन के लिए कौन सा शॉर्टकट उपयोग किया जाता है?", options: ["Ctrl + Z", "Ctrl + Y", "Ctrl + X", "Ctrl + R"], answer: "Ctrl + Y" },
+    { q: "MS Word डॉक्यूमेंट की डिफ़ॉल्ट ओरिएंटेशन (Default Orientation) क्या होती है?", options: ["लैंडस्केप", "पोर्ट्रेट", "हॉरिजॉन्टल", "स्क्वायर"], answer: "पोर्ट्रेट" },
+    { q: "MS Word में 'Find and Replace' फीचर कहाँ मिलता है?", options: ["Insert Tab", "Home Tab", "Design Tab", "Layout Tab"], answer: "Home Tab" },
+    { q: "डॉक्यूमेंट के आरंभ में जाने के लिए कौन सी कुंजी (Key) का उपयोग होता है?", options: ["Ctrl + End", "Home", "Ctrl + Home", "Page Up"], answer: "Ctrl + Home" },
+    { q: "Word में 'Gutter Margin' का उपयोग क्यों किया जाता है?", options: ["पेज के बीच में मार्जिन", "बाएं मार्जिन को समायोजित करना", "बाध्यकारी (Binding) के लिए मार्जिन जोड़ना", "केवल ऊपरी मार्जिन"], answer: "बाध्यकारी (Binding) के लिए मार्जिन जोड़ना" },
+    { q: "MS Word में 'Grammar Check' के लिए कौन सी फंक्शन कुंजी (Function Key) का उपयोग होता है?", options: ["F5", "F7", "F9", "F12"], answer: "F7" },
+    { q: "MS Word में 'Word Wrap' का मतलब क्या है?", options: ["टेक्स्ट को अगली लाइन पर ले जाना", "डॉक्यूमेंट को सुरक्षित करना", "शब्दों को हाईलाइट करना", "डॉक्यूमेंट को प्रिंट करना"], answer: "टेक्स्ट को अगली लाइन पर ले जाना" },
+    { q: "टेक्स्ट को 'Bold' करने का शॉर्टकट क्या है?", options: ["Ctrl + B", "Ctrl + I", "Ctrl + U", "Ctrl + Shift + B"], answer: "Ctrl + B" },
+    { q: "किसी डॉक्यूमेंट को प्रिंट करने के लिए कौन सा शॉर्टकट उपयोग होता है?", options: ["Ctrl + S", "Ctrl + C", "Ctrl + P", "Ctrl + V"], answer: "Ctrl + P" },
+    { q: "MS Word में डिफ़ॉल्ट रूप से टेक्स्ट किस साइड में एलाइन होता है?", options: ["सेंटर", "राइट", "लेफ्ट", "जस्टिफाई"], answer: "लेफ्ट" },
+    { q: "डॉक्यूमेंट में 'Header and Footer' कहाँ दिखाई देते हैं?", options: ["केवल पहले पेज पर", "सभी पेजों पर", "केवल आख़िरी पेज पर", "स्क्रीन पर नहीं"], answer: "सभी पेजों पर" },
+    { q: "MS Word में एक पूरे शब्द को डिलीट करने के लिए किस शॉर्टकट का उपयोग किया जाता है?", options: ["Delete Key", "Backspace Key", "Ctrl + Delete", "Shift + Delete"], answer: "Ctrl + Delete" },
+    { q: "डॉक्यूमेंट में 'Page Break' डालने का शॉर्टकट क्या है?", options: ["Ctrl + Enter", "Shift + Enter", "Alt + Enter", "F10"], answer: "Ctrl + Enter" },
+    { q: "MS Word में 'Bullets and Numbering' फीचर कहाँ पाया जाता है?", options: ["View Tab", "Home Tab", "Review Tab", "References Tab"], answer: "Home Tab" },
+    { q: "MS Word 2019 का डिफ़ॉल्ट फ़ाइल एक्सटेंशन क्या है?", options: [".dotx", ".doc", ".docx", ".pdf"], answer: ".docx" },
+    { q: "टेक्स्ट को इटैलिक करने का शॉर्टकट क्या है?", options: ["Ctrl + B", "Ctrl + I", "Ctrl + U", "Ctrl + E"], answer: "Ctrl + I" },
+    { q: "MS Word में 'Landscape' क्या है?", options: ["फ़ॉन्ट स्टाइल", "पेपर साइज", "पेज ओरिएंटेशन", "मार्जिन टाइप"], answer: "पेज ओरिएंटेशन" },
+
+    // --- 3. MS PowerPoint (20 Questions) ---
+    { q: "PowerPoint में, स्लाइड शो शुरू करने का शॉर्टकट क्या है?", options: ["F2", "F5", "F7", "F9"], answer: "F5" },
+    { q: "PowerPoint में 'Transition' का क्या अर्थ है?", options: ["स्लाइड में टेक्स्ट का प्रभाव", "स्लाइड बदलने का तरीका", "इमेज एडिटिंग", "प्रेजेंटेशन को सेव करना"], answer: "स्लाइड बदलने का तरीका" },
+    { q: "PowerPoint में एक नई स्लाइड जोड़ने का शॉर्टकट क्या है?", options: ["Ctrl + S", "Ctrl + M", "Ctrl + N", "Ctrl + D"], answer: "Ctrl + M" },
+    { q: "PowerPoint प्रेजेंटेशन का डिफ़ॉल्ट एक्सटेंशन (Default Extension) क्या है?", options: [".docx", ".pptx", ".xlsx", ".pdf"], answer: ".pptx" },
+    { q: "PowerPoint में एनीमेशन (Animation) कहाँ लागू किया जाता है?", options: ["स्लाइड पर", "ऑब्जेक्ट्स पर", "पूरे प्रेजेंटेशन पर", "केवल मास्टर स्लाइड पर"], answer: "ऑब्जेक्ट्स पर" },
+    { q: "स्लाइड शो के दौरान, अगली स्लाइड पर जाने के लिए कौन सी कुंजी दबाई जाती है?", options: ["F1", "Esc", "Spacebar", "Backspace"], answer: "Spacebar" },
+    { q: "PowerPoint में किस व्यू में केवल टेक्स्ट दिखाई देता है?", options: ["नॉर्मल व्यू", "स्लाइड शॉर्टर व्यू", "नोट्स पेज व्यू", "आउटलाइन व्यू"], answer: "आउटलाइन व्यू" },
+    { q: "PowerPoint में 'स्लाइड मास्टर' का उपयोग क्यों किया जाता है?", options: ["सभी स्लाइड्स के लिए एक समान डिज़ाइन सेट करने", "प्रेजेंटेशन को प्रिंट करने", "एनीमेशन जोड़ने", "फ़ाइल को कंप्रेस करने"], answer: "सभी स्लाइड्स के लिए एक समान डिज़ाइन सेट करने" },
+    { q: "PowerPoint में 'Handouts' का उपयोग क्या है?", options: ["स्लाइड्स को प्रिंट करने का विकल्प", "ग्राफिक्स जोड़ने का टूल", "एनीमेशन का प्रकार", "टेक्स्ट को फॉर्मेट करना"], answer: "स्लाइड्स को प्रिंट करने का विकल्प" },
+    { q: "PowerPoint में 'Duplicate Slide' का शॉर्टकट क्या है?", options: ["Ctrl + C", "Ctrl + D", "Ctrl + V", "Ctrl + Shift + S"], answer: "Ctrl + D" },
+    { q: "स्लाइड शो को बीच में रोकने (End) के लिए कौन सी कुंजी का उपयोग होता है?", options: ["F1", "Enter", "Esc (Escape)", "Shift"], answer: "Esc (Escape)" },
+    { q: "PowerPoint में 'SmartArt' किसका समूह (Group) है?", options: ["Charts", "Shapes", "Diagrams", "Pictures"], answer: "Diagrams" },
+    { q: "PowerPoint में एक मौजूदा प्रेजेंटेशन खोलने का शॉर्टकट क्या है?", options: ["Ctrl + N", "Ctrl + O", "Ctrl + P", "Ctrl + M"], answer: "Ctrl + O" },
+    { q: "PowerPoint में अधिकतम ज़ूम प्रतिशत कितना है?", options: ["100%", "200%", "300%", "400%"], answer: "400%" },
+    { q: "PowerPoint में एक स्लाइड पर टेक्स्ट और चित्र को रखने के लिए किसका उपयोग होता है?", options: ["थीम", "लेआउट", "टैम्प्लेट", "मास्टर"], answer: "लेआउट" },
+    { q: "किसी ऑब्जेक्ट को स्लाइड में प्रवेश करने के लिए किस प्रकार के एनीमेशन का उपयोग होता है?", options: ["एम्फेसिस", "एग्जिट", "एंट्रेंस", "मोशन पाथ"], answer: "एंट्रेंस" },
+    { q: "PowerPoint में 'Action Buttons' कहाँ पाए जाते हैं?", options: ["Home Tab", "Insert Tab", "Design Tab", "View Tab"], answer: "Insert Tab" },
+    { q: "स्लाइड शो में, पिछली स्लाइड पर जाने के लिए क्या दबाया जाता है?", options: ["Page Down", "Right Arrow", "Left Arrow", "End Key"], answer: "Left Arrow" },
+    { q: "PowerPoint में 'Notes Pane' का उपयोग क्या है?", options: ["केवल वक्ता के नोट्स देखने के लिए", "स्लाइड में टेक्स्ट जोड़ने", "एनीमेशन टाइमिंग सेट करने", "थीम बदलने"], answer: "केवल वक्ता के नोट्स देखने के लिए" },
+    { q: "स्लाइड शो में 'ब्लैक स्क्रीन' लाने के लिए कौन सा शॉर्टकट है?", options: ["B", "W", "X", "Z"], answer: "B" },
+
+    // --- 4. HTML & CSS (10 Questions) ---
+    { q: "HTML में सबसे बड़ी हेडिंग टैग कौन सी है?", options: ["<h1>", "<h6>", "<head>", "<title>"], answer: "<h1>" },
+    { q: "CSS में बाहरी स्टाइल शीट (External Style Sheet) जोड़ने के लिए किस टैग का उपयोग किया जाता है?", options: ["<script>", "<link>", "<style>", "<css>"], answer: "<link>" },
+    { q: "HTML में एक लिंक बनाने के लिए किस टैग का उपयोग किया जाता है?", options: ["<p>", "<a>", "<img>", "<h1>"], answer: "<a>" },
+    { q: "CSS में बैकग्राउंड कलर बदलने के लिए कौन सी प्रॉपर्टी उपयोग होती है?", options: ["font-color", "bgcolor", "color", "background-color"], answer: "background-color" },
+    { q: "HTML में इमेज को दर्शाने के लिए किस टैग का उपयोग होता है?", options: ["<image>", "<img>", "<src>", "<picture>"], answer: "<img>" },
+    { q: "HTML कोड कहाँ लिखा जाता है?", options: ["केवल नोटपैड में", "किसी भी टेक्स्ट एडिटर में", "केवल MS Word में", "केवल ब्राउज़र में"], answer: "किसी भी टेक्स्ट एडिटर में" },
+    { q: "CSS का फुल फॉर्म क्या है?", options: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Syntax", "Complete System Style"], answer: "Cascading Style Sheets" },
+    { q: "CSS में आईडी सेलेक्टर (ID Selector) को कैसे दर्शाया जाता है?", options: [". (डॉट)", "# (हैश)", "* (एस्टरिक्स)", "$ (डॉलर)"], answer: "# (हैश)" },
+    { q: "HTML में एक अनऑर्डर्ड लिस्ट बनाने के लिए किस टैग का उपयोग होता है?", options: ["<ol>", "<li>", "<ul>", "<dl>"], answer: "<ul>" },
+    { q: "CSS में टेक्स्ट को केंद्र में लाने के लिए कौन सी प्रॉपर्टी उपयोग होती है?", options: ["align-text: center", "text-align: middle", "text-align: center", "center-text: true"], answer: "text-align: center" },
+
+    // --- 5. Corel Draw & Photoshop (10 Questions) ---
+    { q: "Photoshop में, एक नई लेयर बनाने का शॉर्टकट क्या है?", options: ["Ctrl + N", "Ctrl + J", "Ctrl + Shift + N", "Ctrl + Alt + L"], answer: "Ctrl + Shift + N" },
+    { q: "Corel Draw किस प्रकार का सॉफ्टवेयर है?", options: ["वेक्टर ग्राफिक्स", "रास्टर ग्राफिक्स", "टेक्स्ट एडिटर", "प्रेजेंटेशन"], answer: "वेक्टर ग्राफिक्स" },
+    { q: "Photoshop में 'Dodge Tool' का उपयोग क्या है?", options: ["इमेज को गहरा करना", "इमेज को हल्का करना", "इमेज को काटना", "इमेज को रोटेट करना"], answer: "इमेज को हल्का करना" },
+    { q: "Photoshop में किसी लेयर की ओपेसिटी (Opacity) बदलने के लिए कहाँ जाते हैं?", options: ["चैनल पैनल", "लेयर पैनल", "हिस्टोग्राम पैनल", "पाथ पैनल"], answer: "लेयर पैनल" },
+    { q: "Corel Draw में एक ऑब्जेक्ट को ग्रुप करने का शॉर्टकट क्या है?", options: ["Ctrl + G", "Ctrl + U", "Ctrl + E", "Ctrl + F"], answer: "Ctrl + G" },
+    { q: "Photoshop में किस फ़ाइल फॉर्मेट में लेयर जानकारी (Layer Information) सेव रहती है?", options: [".JPG", ".PNG", ".GIF", ".PSD"], answer: ".PSD" },
+    { q: "Corel Draw में आउटलाइन मोटाई (Outline Thickness) बदलने के लिए किस टूल का उपयोग होता है?", options: ["फिल टूल", "पिक टूल", "आउटलाइन टूल", "टेक्स्ट टूल"], answer: "आउटलाइन टूल" },
+    { q: "Photoshop में 'Clone Stamp Tool' का उपयोग क्या है?", options: ["कलर बदलना", "डेटा हटाना", "इमेज के एक हिस्से को कॉपी/रिपीट करना", "टेक्स्ट डालना"], answer: "इमेज के एक हिस्से को कॉपी/रिपीट करना" },
+    { q: "Corel Draw में किसी टेक्स्ट को कर्व में बदलने का क्या उद्देश्य है?", options: ["केवल प्रिंटिंग के लिए", "टेक्स्ट को ऑब्जेक्ट की तरह एडिट करने के लिए", "फ़ाइल साइज़ कम करने के लिए", "केवल कलर बदलने के लिए"], answer: "टेक्स्ट को ऑब्जेक्ट की तरह एडिट करने के लिए" },
+    { q: "Photoshop में 'Crop Tool' का उपयोग क्या है?", options: ["इमेज को छोटा करना", "इमेज के अवांछित किनारों को हटाना", "इमेज को घुमाना", "इमेज को ज़ूम करना"], answer: "इमेज के अवांछित किनारों को हटाना" },
+
+    // --- 6. Tally (10 Questions) ---
+    { q: "Tally में कंपनी की जानकारी (Company Information) खोलने के लिए कौन सी की (key) का उपयोग किया जाता है?", options: ["F1", "Alt + F3", "F5", "Ctrl + A"], answer: "Alt + F3" },
+    { q: "Tally में 'Voucher Entry' के लिए उपयोग किया जाने वाला शॉर्टकट क्या है?", options: ["F4", "F5", "F9", "Alt + V"], answer: "F5" },
+    { q: "Tally में, डिफ़ॉल्ट रूप से कितने लेजर (Ledgers) बने होते हैं?", options: ["0", "1", "2", "3"], answer: "2" },
+    { q: "Tally में 'Payment Voucher' के लिए कौन सी फंक्शन की (Key) है?", options: ["F4", "F5", "F6", "F7"], answer: "F5" },
+    { q: "Tally में 'Sales Voucher' के लिए कौन सी फंक्शन की (Key) है?", options: ["F6", "F7", "F8", "F9"], answer: "F8" },
+    { q: "Tally में एकाउंटिंग पीरियड (Accounting Period) को कैसे बदला जाता है?", options: ["Alt + F1", "Alt + F2", "Alt + F3", "Alt + F4"], answer: "Alt + F2" },
+    { q: "Tally में 'Stock Group' बनाने का क्या उद्देश्य है?", options: ["कंपनी का नाम तय करना", "कर्मचारियों की सूची बनाना", "समान प्रकृति के स्टॉक को ग्रुप करना", "लेजर को ग्रुप करना"], answer: "समान प्रकृति के स्टॉक को ग्रुप करना" },
+    { q: "Tally में 'Contra Voucher' का उपयोग कहाँ होता है?", options: ["केवल बैंक जमा", "केवल नकद भुगतान", "नकद जमा और निकासी के लिए", "सभी बिक्री के लिए"], answer: "नकद जमा और निकासी के लिए" },
+    { q: "Tally में एक नया लेजर बनाने के लिए कहाँ जाते हैं?", options: ["Voucher Entry", "Company Info", "Accounts Info > Ledgers", "Inventory Info"], answer: "Accounts Info > Ledgers" },
+    { q: "Tally में 'Balance Sheet' देखने का शॉर्टकट क्या है?", options: ["Alt + B", "F1", "D-A-B", "Alt + C"], answer: "D-A-B (Display -> Accounts -> Balance Sheet) या Gateway of Tally से सीधे 'B' दबाकर भी देखा जाता है।" },
+    
+    // --- 7. Basic Computer Fundamentals (10 Questions) ---
+    { q: "कंप्यूटर का मस्तिष्क (Brain) किसे कहा जाता है?", options: ["RAM", "Monitor", "CPU", "Keyboard"], answer: "CPU" },
+    { q: "1 KB (Kilobyte) में कितने बाइट्स होते हैं?", options: ["1000", "1024", "2048", "1048"], answer: "1024" },
+    { q: "URL का फुल फॉर्म क्या है?", options: ["Universal Resource Locator", "Uniform Resource Link", "Uniform Resource Locator", "Unique Resource Line"], answer: "Uniform Resource Locator" },
+    { q: "इनमें से कौन एक आउटपुट डिवाइस है?", options: ["माउस", "कीबोर्ड", "प्रिंटर", "स्कैनर"], answer: "प्रिंटर" },
+    { q: "RAM का फुल फॉर्म क्या है?", options: ["Read Access Memory", "Random Access Module", "Random Access Memory", "Remote Access Memory"], answer: "Random Access Memory" },
+    { q: "कंप्यूटर का कौन सा भाग सूचना (Information) को स्थायी रूप से स्टोर करता है?", options: ["RAM", "CPU", "Hard Disk (HDD/SSD)", "Cache Memory"], answer: "Hard Disk (HDD/SSD)" },
+    { q: "इंटरनेट पर एक डॉक्यूमेंट को क्या कहते हैं?", options: ["फ़ाइल", "वेब पेज", "प्रोग्राम", "सर्वर"], answer: "वेब पेज" },
+    { q: "एक ऑपरेटिंग सिस्टम (OS) का मुख्य कार्य क्या है?", options: ["केवल म्यूजिक बजाना", "प्रिंटिंग करना", "कंप्यूटर हार्डवेयर और सॉफ्टवेयर को मैनेज करना", "इंटरनेट चलाना"], answer: "कंप्यूटर हार्डवेयर और सॉफ्टवेयर को मैनेज करना" },
+    { q: "इनमें से कौन एक इनपुट डिवाइस नहीं है?", options: ["कीबोर्ड", "माउस", "स्पीकर", "माइक्रोफ़ोन"], answer: "स्पीकर" },
+    { q: "कंप्यूटर की कौन सी पीढ़ी (Generation) में माइक्रोप्रोसेसर (Microprocessor) का उपयोग शुरू हुआ?", options: ["पहली", "दूसरी", "तीसरी", "चौथी"], answer: "चौथी" }
+];
+
+let currentQIndex = 0;
+// उत्तरों को स्टोर करने के लिए ऐरे
+let userAnswers = new Array(questions.length).fill(null); 
+
+// Z. ⭐ नया फंक्शन: सवाल को रैंडम क्रम में करने का फंक्शन (Fisher-Yates Shuffle)
+function shuffleArray(array) {
+    // यह फंक्शन array के आइटम्स को रैंडम कर देता है
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        // आइटम्स की अदला-बदली (Swap)
+        [array[i], array[j]] = [array[j], array[i]]; 
+    }
+}
+
+// B. टाइमर लॉजिक (1 घंटा = 3600 सेकंड)
+const EXAM_DURATION = 60 * 60; // 60 मिनट * 60 सेकंड
+let timeLeft = EXAM_DURATION;
+const timerDisplay = document.getElementById('timer');
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        
+        // टाइमर डिस्प्ले को अपडेट करें (उदाहरण: 59:59)
+        timerDisplay.textContent = `समय बाकी: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("समय समाप्त! आपकी परीक्षा सबमिट की जा रही है।");
+            submitExam();
+        }
+    }, 1000);
+}
+
+// C. सवाल दिखाना
+function displayQuestion() {
+    const qData = questions[currentQIndex];
+    const container = document.getElementById('questionContainer');
+    
+    // HTML कंटेंट तैयार करें
+    let html = `
+        <h3>सवाल ${currentQIndex + 1}/${questions.length}: ${qData.q}</h3>
+        <form id="qForm">
+    `;
+    
+    qData.options.forEach((option, index) => {
+        // रेडियो बटन की वैल्यू userAnswers में स्टोर करें
+        const checked = userAnswers[currentQIndex] === option ? 'checked' : '';
+        html += `
+            <input type="radio" 
+                   name="qOption" 
+                   value="${option}" 
+                   id="option${index}" 
+                   ${checked}
+                   onchange="saveAnswer('${option}')">
+            <label for="option${index}">${option}</label><br>
+        `;
+    });
+    
+    html += `</form>`;
+    container.innerHTML = html;
+    
+    // 'Previous' और 'Next' बटन को कंट्रोल करें
+    document.getElementById('previousBtn').disabled = currentQIndex === 0;
+    document.getElementById('nextBtn').disabled = currentQIndex === questions.length - 1;
+}
+
+// D. उत्तर सेव करना
+function saveAnswer(selectedOption) {
+    userAnswers[currentQIndex] = selectedOption;
+}
+
+// E. नेविगेशन
+function nextQuestion() {
+    if (currentQIndex < questions.length - 1) {
+        currentQIndex++;
+        displayQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (currentQIndex > 0) {
+        currentQIndex--;
+        displayQuestion();
+    }
+}
+
+// F. परीक्षा सबमिट करना
+function submitExam() {
+    clearInterval(timerInterval); // टाइमर बंद करें
+    
+    // 1. स्कोर की गणना करें
+    let score = 0;
+    for (let i = 0; i < questions.length; i++) {
+        // चूंकि सवाल रैंडम हो चुके हैं, इसलिए हमें सवाल के उत्तर की तुलना
+        // userAnswers में सेव किए गए उत्तर से करनी होगी
+        if (userAnswers[i] === questions[i].answer) {
+            score++;
+        }
+    }
+    
+    // 2. रिजल्ट दिखाएं
+    const total = questions.length;
+    alert(`परीक्षा पूरी हुई!\nआपका स्कोर: ${score} Out of ${total}`);
+    
+    // 3. सबमिट के बाद, दोबारा शुरू न हो सके इसके लिए बटन डिसेबल करें
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('previousBtn').disabled = true;
+    document.getElementById('nextBtn').disabled = true;
+    
+    // (वैकल्पिक) अगर आप चाहें तो यूजर को वापस लॉगिन पेज पर भेज सकते हैं
+    // localStorage.removeItem('userName');
+    // localStorage.removeItem('userNumber');
+    // window.location.href = 'index.html'; 
+}
+
+// G. पेज इनिशियलाइज़ेशन
+document.addEventListener('DOMContentLoaded', () => {
+    const name = localStorage.getItem('userName');
+    const number = localStorage.getItem('userNumber');
+
+    if (name && number) {
+        document.getElementById('userInfo').textContent = `स्वागत है, ${name} (${number})। अपनी परीक्षा शुरू करें।`;
+        
+        // ⭐ मुख्य बदलाव: परीक्षा शुरू करने से पहले सवालों को रैंडम क्रम में सेट करें
+        shuffleArray(questions); 
+        
+        startTimer();
+        displayQuestion();
+    } else {
+        // यदि यूजर सीधे इस पेज पर आता है तो उसे वापस भेजें
+        alert("पहले प्रवेश पेज से शुरू करें।");
+        window.location.href = 'index.html';
+    }
+});
+
+    </script>
+</body>
+</html>

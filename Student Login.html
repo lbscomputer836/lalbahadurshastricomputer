@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Exam</title>
+</head>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f4f7f9;
+    color: #333;
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h1, h2, h3 {
+    color: #0056b3;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+
+input[type="text"],
+input[type="tel"] {
+    width: 98%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+#captchaCanvas {
+    background-color: #eee;
+    border: 1px dashed #333;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+#userInfo {
+    text-align: center;
+    color: #28a745;
+    font-weight: 600;
+}
+
+#timer {
+    text-align: right;
+    font-size: 1.1em;
+    color: #dc3545;
+    font-weight: bold;
+}
+
+#questionContainer {
+    padding: 20px 0;
+}
+
+#questionContainer h3 {
+    font-size: 1.3em;
+    color: #333;
+    border-bottom: none;
+}
+#qForm label {
+    font-weight: normal;
+    padding: 8px 0;
+    cursor: pointer;
+}
+
+#qForm input[type="radio"] {
+    margin-right: 10px;
+}
+#submitBtn {
+    background-color: #28a745;
+    float: right;
+}
+
+#submitBtn:hover {
+    background-color: #1e7e34;
+}
+
+</style>
+<body>
+    <h1>Ender your Details</h1>
+    
+    <label for="name">Student Name:</label>
+    <input type="text" id="name" required><br><br>
+    
+    <label for="number">Contact Number:</label>
+    <input type="tel" id="number" required><br><br>
+    
+    <canvas id="captchaCanvas" width="150" height="50" style="border:1px solid #000;"></canvas>
+    <button onclick="generateCaptcha()">Reload Captcha</button><br><br>
+    
+    <label for="captchaInput">Enter your Captcha Code:</label>
+    <input type="text" id="captchaInput" required><br><br>
+    
+    <button onclick="validateAndStartExam()">Start Exam</button>
+
+    <script>
+      let currentCaptcha = '';
+
+// 1. CAPTCHA जनरेट करें
+function generateCaptcha() {
+    const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let captcha = '';
+    for (let i = 0; i < 6; i++) {
+        captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    currentCaptcha = captcha;
+
+    const canvas = document.getElementById('captchaCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Canvas को क्लियर करें
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // टेक्स्ट को ड्रा करें और विकृतियाँ जोड़ें
+    ctx.font = '24px Arial';
+    ctx.fillStyle = 'red';
+    ctx.fillText(captcha, 10, 35);
+}
+
+// 2. पेज लोड होने पर CAPTCHA जनरेट करें
+window.onload = generateCaptcha;
+
+// 3. सत्यापन और परीक्षा शुरू करें
+function validateAndStartExam() {
+    const name = document.getElementById('name').value.trim();
+    const number = document.getElementById('number').value.trim();
+    const input = document.getElementById('captchaInput').value.trim();
+
+    if (!name || !number) {
+        alert("कृपया अपना नाम और नंबर दर्ज करें।");
+        return;
+    }
+
+    if (input === currentCaptcha) {
+        // डेटा को लोकल स्टोरेज में सेव करें
+        localStorage.setItem('userName', name);
+        localStorage.setItem('userNumber', number);
+        
+        // अगले पेज पर रीडायरेक्ट करें
+        window.location.href = 'exam.html';
+    } else {
+        alert("गलत CAPTCHA कोड। कृपया पुनः प्रयास करें।");
+        document.getElementById('captchaInput').value = '';
+        generateCaptcha(); // नया CAPTCHA जनरेट करें
+    }
+}
+
+    </script>
+</body>
+</html>
